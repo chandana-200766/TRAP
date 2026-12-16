@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import math
 import re
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -17,6 +19,9 @@ DATA_DIR = PROJECT_DIR / "data"
 MAX_MESSAGE_LENGTH = 10_000
 DEFAULT_PASSAGE_COUNT = 4
 DEFAULT_REPORT_COUNT = 50
+DEFAULT_CHUNK_SIZE = 800
+DEFAULT_CHUNK_OVERLAP = 120
+MIN_RELEVANCE_SCORE = 0.05
 
 DOCUMENTS = (
 	("scam_samples.txt", "Scam Sample"),
@@ -61,55 +66,180 @@ def _tokens(text: str) -> set[str]:
 	}
 
 
-def _read_document_chunks() -> list[dict[str, str]]:
-	"""Read local text references as labeled paragraph-sized passages."""
-	passages: list[dict[str, str]] = []
-	for filename, source in DOCUMENTS:
-		path = DATA_DIR / filename
+def load_documents(
+	data_dir: str | Path | None = None,
+	documents: Sequence[tuple[str, str]] = DOCUMENTS,
+) -> list[dict[str, str]]:
+	"""...docstring unchanged..."""
+	root = Path(DATA_DIR if data_dir is None else data_dir).expanduser()
+	loaded: list[dict[str, str]] = []
+	for filename, source in documents:
 		try:
-			text = path.read_text(encoding="utf-8")
+			text = (root / filename).read_text(encoding="utf-8").strip()
 		except (OSError, UnicodeError):
 			continue
-		for paragraph in re.split(r"\n\s*\n", text):
-			content = " ".join(
-				line.strip() for line in paragraph.splitlines()
-				if line.strip() and not line.lstrip().startswith("#")
-			)
-			if content:
-				passages.append({"source": source, "content": content})
-	return passages
+		lines = [line for line in text.splitlines() if line.strip()]
+		if not lines or all(line.lstrip().startswith("#") for line in lines):
+			continue
+		loaded.append({"source": source, "filename": filename, "text": text})
+	return loaded
+
+
+def _chunk_end(text: str, start: int, maximum: int) -> int:
+	"""Choose a chunk boundary, preferring paragraphs and sentence endings."""
+	limit = min(start + maximum, len(text))
+	if limit == len(text):
+		return limit
+	minimum = start + max(1, int(maximum * 0.55))
+	for delimiter in ("\n\n", ". ", "! ", "? ", "\n", " "):
+		boundary = text.rfind(delimiter, minimum, limit)
+		if boundary >= minimum:
+			return boundary + len(delimiter)
+	return limit
+
+
+def chunk_document(
+	document: Mapping[str, str],
+	chunk_size: int = DEFAULT_CHUNK_SIZE,
+	chunk_overlap: int = DEFAULT_CHUNK_OVERLAP,
+) -> list[dict[str, Any]]:
+	"""Split one document into readable, bounded chunks with source metadata.
+
+	Chunk sizing is measured in characters. Overlap is retained between adjacent
+	chunks to avoid losing context around a split, and boundaries prefer paragraph
+	or sentence endings where possible.
+	"""
+	if isinstance(chunk_size, bool) or not isinstance(chunk_size, int) or chunk_size < 1:
+		raise ValueError("chunk_size must be a positive integer")
+	if isinstance(chunk_overlap, bool) or not isinstance(chunk_overlap, int):
+		raise ValueError("chunk_overlap must be a non-negative integer")
+	if chunk_overlap < 0 or chunk_overlap >= chunk_size:
+		raise ValueError("chunk_overlap must be non-negative and smaller than chunk_size")
+	text = document.get("text", document.get("content", "")).strip()
+	if not text:
+		return []
+	source = str(document.get("source", "Unknown source"))
+	filename = str(document.get("filename", ""))
+	chunks: list[dict[str, str]] = []
+	start = 0
+	while start < len(text):
+		end = _chunk_end(text, start, chunk_size)
+		content = text[start:end].strip()
+		if content:
+			chunks.append({"source": source, "filename": filename, "content": content})
+		if end >= len(text):
+			break
+		next_start = max(start + 1, end - chunk_overlap)
+		# Begin on a word boundary where possible. This makes overlap approximate
+		# the configured character count without splitting words at chunk starts.
+		space = text.find(" ", next_start, end)
+		newline = text.find("\n", next_start, end)
+		boundaries = [position for position in (space, newline) if position >= 0]
+		if boundaries:
+			next_start = min(boundaries) + 1
+		start = next_start
+	return chunks
+
+
+def _read_document_chunks(
+	chunk_size: int = DEFAULT_CHUNK_SIZE,
+	chunk_overlap: int = DEFAULT_CHUNK_OVERLAP,
+) -> list[dict[str, Any]]:
+	"""Load and chunk all configured local reference documents."""
+	return [
+		chunk
+		for document in load_documents()
+		for chunk in chunk_document(document, chunk_size, chunk_overlap)
+	]
+
+
+def _term_counts(text: str) -> Counter[str]:
+	return Counter(
+		token.lower()
+		for token in _TOKEN_PATTERN.findall(text)
+		if token.lower() not in _STOP_WORDS and len(token) > 1
+	)
 
 
 def retrieve_relevant_passages(
 	query: str,
 	top_k: int = DEFAULT_PASSAGE_COUNT,
+	chunk_size: int = DEFAULT_CHUNK_SIZE,
+	chunk_overlap: int = DEFAULT_CHUNK_OVERLAP,
 ) -> list[dict[str, str]]:
-	"""Return the best-matching local passages using deterministic keyword overlap.
+	"""Rank local evidence passages using a lightweight TF-IDF cosine score.
 
-	Only nonzero matches are returned so unrelated document text is not presented
-	as evidence. Each passage carries the source label required by the SRS.
+	Empty/stop-word-only queries and empty or missing knowledge bases produce an
+	empty list. Documents with no shared terms are never returned as evidence.
 	"""
 	if not isinstance(query, str):
 		raise TypeError("query must be a string")
 	if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 1:
 		raise ValueError("top_k must be a positive integer")
-	query_tokens = _tokens(query)
-	if not query_tokens:
+	# Validate chunk configuration even if the knowledge base is currently empty.
+	if isinstance(chunk_size, bool) or not isinstance(chunk_size, int) or chunk_size < 1:
+		raise ValueError("chunk_size must be a positive integer")
+	if (
+		isinstance(chunk_overlap, bool)
+		or not isinstance(chunk_overlap, int)
+		or chunk_overlap < 0
+		or chunk_overlap >= chunk_size
+	):
+		raise ValueError("chunk_overlap must be non-negative and smaller than chunk_size")
+	query_counts = _term_counts(query)
+	if not query_counts:
 		return []
+	if chunk_size == DEFAULT_CHUNK_SIZE and chunk_overlap == DEFAULT_CHUNK_OVERLAP:
+		# Preserve compatibility with callers/tests that replace the original
+		# zero-argument _read_document_chunks helper.
+		chunks = _read_document_chunks()
+	else:
+		chunks = _read_document_chunks(chunk_size, chunk_overlap)
+	if not chunks:
+		return []
+	document_counts = [_term_counts(chunk["content"]) for chunk in chunks]
+	document_frequency: Counter[str] = Counter()
+	for counts in document_counts:
+		document_frequency.update(counts.keys())
+	count = len(chunks)
+	terms = set(query_counts)
+	def idf(term: str) -> float:
+		return math.log((count + 1) / (document_frequency[term] + 1)) + 1
 
-	scored: list[tuple[int, int, dict[str, str]]] = []
-	for index, passage in enumerate(_read_document_chunks()):
-		passage_tokens = _tokens(passage["content"])
-		score = len(query_tokens.intersection(passage_tokens))
-		if score:
+	query_weights = {
+		term: (1 + math.log(freq)) * idf(term)
+		for term, freq in query_counts.items()
+	}
+	if not any(term in document_frequency for term in query_weights):
+		return []
+	query_norm = math.sqrt(sum(weight * weight for weight in query_weights.values()))
+	scored: list[tuple[float, int, dict[str, Any]]] = []
+	for index, (chunk, counts) in enumerate(zip(chunks, document_counts, strict=True)):
+		weights = {term: (1 + math.log(freq)) * idf(term) for term, freq in counts.items()}
+		matched_terms = terms.intersection(counts)
+		if not matched_terms:
+			continue
+		document_norm = math.sqrt(sum(weight * weight for weight in weights.values()))
+		score = sum(query_weights[term] * weights[term] for term in matched_terms) / (
+			query_norm * document_norm
+		)
+		if score >= MIN_RELEVANCE_SCORE:
+			passage = dict(chunk)
+			passage["relevance_score"] = score
+			passage["score"] = score
 			scored.append((score, -index, passage))
-	scored.sort(reverse=True, key=lambda item: (item[0], item[1]))
+	scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
 	return [item[2] for item in scored[:top_k]]
 
 
-def _passages_for_prompt(passages: Sequence[Mapping[str, str]]) -> list[dict[str, str]]:
+def _passages_for_prompt(passages: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
 	return [
-		{"source": str(passage["source"]), "content": str(passage["content"])}
+		{
+			"source": str(passage["source"]),
+			"filename": str(passage.get("filename", "")),
+			"content": str(passage["content"]),
+			"relevance_score": passage.get("relevance_score", passage.get("score")),
+		}
 		for passage in passages
 	]
 
