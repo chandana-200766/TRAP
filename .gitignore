@@ -1,0 +1,23 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+ENV/
+
+# Local application data
+project_trap.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Test and tooling artifacts
+.pytest_cache/
+.coverage
+htmlcov/
