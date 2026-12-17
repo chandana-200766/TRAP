@@ -23,3 +23,4 @@ PROJECT TRAP has two entry points for different audiences. Both call the same `b
 - `data/` — local scam-awareness reference documents
 - `docs/` — project specifications and build notes
 - `tests/` — automated tests
+ 
