@@ -1,1 +1,54 @@
-# Fictional scam-message examples will be added here during implementation.
+PROJECT TRAP - FICTIONAL SCAM EXAMPLES
+
+1. FAKE INTERNSHIP
+
+Message:
+You are selected for an internship. Pay a registration fee today to receive your offer letter.
+
+Red flags:
+- Registration fee demand.
+- Artificial urgency.
+- Unverified selection.
+
+2. OTP SCAM
+
+Message:
+Your bank account will be blocked. Share your OTP with our support executive.
+
+Red flags:
+- OTP request.
+- Account suspension threat.
+- Possible impersonation.
+
+3. FAKE JOB
+
+Message:
+You are guaranteed a high-paying job without an interview. Pay a security deposit to confirm joining.
+
+Red flags:
+- Guaranteed job.
+- No interview.
+- Security deposit demand.
+
+4. FAKE PRIZE
+
+Message:
+You have won a prize. Pay a processing fee immediately to claim your reward.
+
+Red flags:
+- Unexpected prize.
+- Advance payment.
+- Urgency.
+
+5. PHISHING LINK
+
+Message:
+Open this unfamiliar link and enter your login details to avoid account restrictions.
+
+Red flags:
+- Unverified link.
+- Credential request.
+- Account threat.
+
+NOTE:
+All examples are fictional and created for PROJECT TRAP testing.

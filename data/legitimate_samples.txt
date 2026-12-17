@@ -1,1 +1,69 @@
-# Fictional legitimate-message examples will be added here during implementation.
+PROJECT TRAP - FICTIONAL LEGITIMATE MESSAGE EXAMPLES
+
+JOB APPLICATION ACKNOWLEDGEMENT
+
+Message:
+Thank you for applying for the Software Developer Intern position. Your application has been received. Please check our official careers portal for updates.
+
+Positive indicators:
+
+No payment request.
+
+Directs applicant to the official careers portal.
+
+No request for passwords or OTPs.
+
+INTERVIEW INVITATION
+
+Message:
+Your application has been shortlisted for an interview. Please select an available interview slot through our official recruitment portal.
+
+Positive indicators:
+
+Clear interview process.
+
+No advance payment demand.
+
+Uses a recruitment portal.
+
+BANK TRANSACTION ALERT
+
+Message:
+A transaction was completed on your account. If you do not recognise it, contact your bank through its official website or application.
+
+Positive indicators:
+
+Provides an independent verification method.
+
+Does not request an OTP or password.
+
+No payment demand.
+
+PASSWORD RESET NOTIFICATION
+
+Message:
+A password reset was requested for your account. If you initiated this request, follow the instructions on the official website. Otherwise, secure your account through the official service.
+
+Positive indicators:
+
+Does not ask for an existing password.
+
+Directs users to the official service.
+
+Provides safety instructions.
+
+APPLICATION STATUS UPDATE
+
+Message:
+Your application status has been updated. Sign in to the official recruitment portal to view the details.
+
+Positive indicators:
+
+Normal application update.
+
+Directs users to the official portal.
+
+No demand for money or sensitive information.
+
+NOTE:
+These examples are fictional. A message cannot be confirmed as genuine from wording alone. Always verify the sender independently.

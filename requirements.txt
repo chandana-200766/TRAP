@@ -1,11 +1,11 @@
 # Runtime dependencies for PROJECT TRAP.
 # SQLite is provided by Python's standard library; do not install a separate package.
 streamlit
+pytesseract
 fastapi
 uvicorn[standard]
-openai
-python-dotenv
 
 # Development and API-test dependencies.
 pytest
+pytest-cov
 httpx

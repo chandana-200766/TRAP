@@ -1,1 +1,33 @@
-# Scam-safety frequently asked questions will be added here during implementation.
+PROJECT TRAP - FREQUENTLY ASKED QUESTIONS
+
+Q1. How can I identify an OTP scam?
+
+Never share your OTP with another person. Be suspicious of callers asking for OTPs to cancel transactions or prevent account closure.
+
+Q2. How can I identify a fake internship?
+
+Look for registration fees, training fees, security deposits, unrealistic promises, and pressure to pay immediately. Verify the recruiter through the company's official website.
+
+Q3. Are job registration fees safe?
+
+Unexpected registration, interview, or training fee requests are warning signs. Verify the recruitment process before making any payment.
+
+Q4. How can I identify a phishing link?
+
+Check the complete website domain. Be careful with shortened links, misspelled domains, and websites asking for passwords or banking details.
+
+Q5. What should I do if I receive a suspicious bank message?
+
+Do not click suspicious links or share credentials. Contact your bank using its official application or website.
+
+Q6. What should I do if I accidentally share my OTP?
+
+Immediately contact your bank or relevant service through official channels. Secure your account and report unauthorised transactions.
+
+Q7. How can I report cybercrime in India?
+
+Visit the National Cyber Crime Reporting Portal at cybercrime.gov.in. For financial cyber fraud, call 1930 as soon as possible.
+
+Q8. Can PROJECT TRAP guarantee that a message is genuine?
+
+No. PROJECT TRAP provides awareness guidance based on available information. Its risk score is an estimate, not proof of fraud or legitimacy.

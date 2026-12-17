@@ -131,6 +131,45 @@ def test_analyze_message_without_ai(monkeypatch):
     assert result["status"] == "error"
 
 
+def test_analyze_otp_urgency_and_additional_red_flags_is_high_risk():
+    result = backend.analyze_message(
+        "Urgent: your account will be blocked. Send your OTP immediately, "
+        "pay a registration fee, and click https://example.invalid/verify"
+    )
+
+    assert result["status"] == "success"
+    assert result["risk_score"] > 70
+    assert result["verdict"] == "Likely scam"
+    assert "Request for credentials or one-time codes" in result["red_flags"]
+    assert "Urgency or pressure" in result["red_flags"]
+
+
+def test_analyze_normal_meeting_message_is_low_risk():
+    result = backend.analyze_message("Hi, meeting at 5pm")
+
+    assert result["status"] == "success"
+    assert result["risk_score"] < 30
+    assert result["red_flags"] == []
+
+
+def test_analyze_job_offer_without_other_red_flags_is_borderline():
+    result = backend.analyze_message(
+        "You have a remote job offer with no experience required."
+    )
+
+    assert result["status"] == "success"
+    assert 0 < result["risk_score"] < 30
+    assert result["verdict"] == "Needs caution"
+
+
+def test_analyze_empty_text_returns_safe_error_result_without_crashing():
+    result = backend.analyze_message("")
+
+    assert isinstance(result, dict)
+    assert result["status"] == "error"
+    assert "message" in result
+
+
 def test_save_scam_report(monkeypatch):
     monkeypatch.setattr(
         backend.db,

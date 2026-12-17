@@ -42,10 +42,6 @@ _ALLOWED_VERDICTS = {
 }
 
 
-class BackendError(RuntimeError):
-	"""Raised for invalid or unavailable backend operations."""
-
-
 def validate_message_text(message_text: str) -> str:
 	"""Validate and return user-provided message text (up to 10,000 chars)."""
 	if not isinstance(message_text, str):
@@ -56,14 +52,6 @@ def validate_message_text(message_text: str) -> str:
 	if len(cleaned) > MAX_MESSAGE_LENGTH:
 		raise ValueError(f"message_text must be no more than {MAX_MESSAGE_LENGTH:,} characters")
 	return cleaned
-
-
-def _tokens(text: str) -> set[str]:
-	return {
-		token.lower()
-		for token in _TOKEN_PATTERN.findall(text)
-		if token.lower() not in _STOP_WORDS and len(token) > 1
-	}
 
 
 def load_documents(
@@ -358,7 +346,7 @@ def _validate_analysis_result(
 def analyze_message(message_text: str, url: str | None = None) -> dict[str, Any]:
 	"""Retrieve evidence and request a validated AI risk analysis.
 
-	The AI module is expected to expose ``analyze_message(message_text=...,
+	The AI module is expected to expose ``get_ai_advice(message_text=...,
 	passages=...)``. A missing or failing integration returns a safe error object
 	instead of crashing either the Streamlit app or REST API.
 	"""
@@ -377,7 +365,7 @@ def analyze_message(message_text: str, url: str | None = None) -> dict[str, Any]
 						f"{MAX_MESSAGE_LENGTH:,} characters"
 					)
 		passages = retrieve_relevant_passages(message)
-		ai_function = getattr(ai, "analyze_message", None)
+		ai_function = getattr(ai, "get_ai_advice", None)
 		if not callable(ai_function):
 			return {"status": "error", "message": "AI analysis is not configured yet."}
 		result = ai_function(message_text=message, passages=_passages_for_prompt(passages))

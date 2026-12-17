@@ -1,1 +1,37 @@
-# Public scam-awareness guidance will be added here during implementation.
+PROJECT TRAP - SCAM RED FLAGS GUIDE
+
+1. OTP SCAMS
+- Never share an OTP with another person.
+- A caller asking for an OTP to cancel a transaction is suspicious.
+- Never enter an OTP on an unfamiliar website.
+
+2. FAKE JOB AND INTERNSHIP OFFERS
+- Be cautious of registration fees, training fees, and security deposits.
+- Verify recruiters through official company channels.
+- Guaranteed jobs without interviews are suspicious.
+
+3. PHISHING LINKS
+- Check the complete website domain.
+- Be cautious of shortened and misspelled links.
+- Never enter credentials on suspicious websites.
+
+4. PAYMENT SCAMS
+- Unexpected advance payment requests are warning signs.
+- Verify payment requests independently.
+- Do not pay because someone creates urgency.
+
+5. URGENCY AND THREATS
+- Messages threatening immediate account suspension may be scams.
+- Verify threats independently before taking action.
+
+6. ACCOUNT SAFETY
+- Never share passwords, PINs, CVVs, or OTPs.
+- Use strong, unique passwords.
+- Contact services through official channels if credentials are exposed.
+
+7. REPORTING
+- Preserve suspicious messages and transaction records.
+- In India, report cyber financial fraud by calling 1930.
+- Use the official National Cyber Crime Reporting Portal.
+
+These indicators are warning signs, not automatic proof of fraud.
