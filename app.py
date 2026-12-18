@@ -272,7 +272,11 @@ with left:
 				from PIL import Image
 				import pytesseract
 
-				extracted = pytesseract.image_to_string(Image.open(BytesIO(image_bytes))).strip()
+				from PIL import ImageOps
+				img = Image.open(BytesIO(image_bytes)).convert("RGB")
+				img = img.resize((img.width*2, img.height*2))
+				img = ImageOps.grayscale(img)
+				extracted = pytesseract.image_to_string(img).strip()
 				if extracted:
 					st.session_state["trap_message_input"] = extracted[:10_000]
 					st.session_state["trap_ocr_notice"] = "Screenshot text extracted. Review it, then analyze."
