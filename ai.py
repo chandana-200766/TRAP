@@ -155,11 +155,10 @@ def analyze_message(
 
     score = min(95, sum(weight for _, weight, _ in matched))
     if not matched:
-        verdict = "Uncertain"
+        verdict = "Legitimate-looking"
         explanation = (
-            "The local rules did not find a clear scam indicator. This does not prove the message is safe; "
-            "verify the sender and any request independently."
-        )
+            "No clear scam indicator was found. This message looks legitimate, but always verify the sender independently."
+)
         next_step = "Contact the organization through an official channel you find independently."
     else:
         verdict = "Likely scam" if score >= 55 else "Needs caution"
