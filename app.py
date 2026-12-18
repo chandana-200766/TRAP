@@ -17,7 +17,7 @@ st.set_page_config(
 
 try:
 	import backend
-except Exception as exc:  # Keep a visible explanation if backend dependencies fail.
+except Exception as exc:
 	backend = None  # type: ignore[assignment]
 	BACKEND_IMPORT_ERROR = str(exc)
 else:
@@ -72,58 +72,7 @@ else:
 	</style>
 	""",
 	unsafe_allow_html=True,
-)
-
-st.markdown(
-	"""
-	<style>
-	:root { color-scheme: light; }
-	.stApp { background: #f6f4fb; color: #252641; }
-	.block-container { max-width: 1320px; padding: 1.4rem 2rem 3rem; }
-	[data-testid="stHeader"] { background: transparent; }
-	.trap-hero { background: linear-gradient(115deg,#18294c,#263f70); border-radius: 20px;
-	  padding: 1.45rem 2rem; color: white; margin-bottom: 1.25rem;
-	  box-shadow: 0 10px 24px rgba(27,39,75,.14); }
-	.trap-hero h1 { color: white; font-size: 2.15rem; margin: 0 0 .25rem; letter-spacing: .01em; }
-	.trap-hero .tagline { color: #f1edff; font-size: 1.12rem; margin: 0; }
-	.trap-hero .subtitle { color: #c9d4ed; font-size: .93rem; margin: .28rem 0 0; }
-	.section-title { color:#202d52; font-size:1.35rem; font-weight:700; margin:.2rem 0 .2rem; }
-	.section-copy { color:#73758c; margin:0 0 .8rem; }
-	div[data-testid="stMetric"] { background:#fff; border:1px solid #eeebf5; border-radius:16px;
-	  padding: .8rem 1rem; box-shadow:0 5px 16px rgba(36,38,72,.055); }
-	div[data-testid="stMetricLabel"] { color:#777991; }
-	div[data-testid="stMetricValue"] { color:#252b4c; }
-	div.stButton > button { border-radius:11px; font-weight:650; min-height:2.7rem; }
-	div.stButton > button[kind="primary"], div[data-testid="stFormSubmitButton"] > button[kind="primary"] {
-	  color:#fff; border:0; background:linear-gradient(100deg,#744de0,#9b59d2);
-	  box-shadow:0 5px 12px rgba(125,77,214,.22); }
-	div.stButton > button[kind="secondary"], div[data-testid="stFormSubmitButton"] > button[kind="secondary"] {
-	  background:#fff; color:#4e4c72; border:1px solid #e6e1f0; }
-	div[data-testid="stTextArea"] textarea, div[data-testid="stTextInput"] input {
-	  background:#fff; border-radius:12px; border-color:#e4e1ed; }
-	div[data-testid="stFileUploader"] section { background:#fff; border:1px dashed #d9d3e8; border-radius:12px; }
-	.trap-card { background:#fff; border:1px solid #eeebf5; border-radius:17px;
-	  padding:1.1rem 1.2rem; box-shadow:0 6px 19px rgba(36,38,72,.06); margin:.35rem 0 .8rem; }
-	.verdict-card { border-radius:17px; padding:1.25rem 1.3rem; margin:.3rem 0 .85rem;
-	  border:1px solid transparent; }
-	.verdict-card h2 { margin:0 0 .25rem; font-size:1.55rem; }
-	.verdict-card p { margin:0; }
-	.verdict-safe { background:#e9f6ed; color:#23643d; border-color:#d0ebd9; }
-	.verdict-caution { background:#fff5d9; color:#765719; border-color:#f5e6ae; }
-	.verdict-scam { background:#fdebed; color:#8d3c4b; border-color:#f5d2d7; }
-	.reasons-card { background:#fff; border:1px solid #eeebf5; border-radius:14px; padding:.75rem 1rem; }
-	.reason { margin:.35rem 0; color:#43455f; }
-	.safety-card { background:#fff8e6; border:1px solid #f4e7bd; color:#625632;
-	  border-radius:14px; padding:.85rem 1rem; }
-	.safety-card ul { margin:.4rem 0 0; padding-left:1.2rem; }
-	.risk-track { height:12px; border-radius:99px; overflow:hidden; background:#eceaf2; margin:.45rem 0 1rem; }
-	.risk-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#52b788 0%,#eacb58 52%,#e67882 100%); }
-	.trap-divider { text-align:center; color:#9997aa; font-size:.82rem; margin:.35rem 0; }
-	.small-muted { color:#777991; font-size:.9rem; }
-	</style>
-	""",
-	unsafe_allow_html=True,
-)
+	)
 
 st.markdown(
 	"""
@@ -149,18 +98,14 @@ if backend is None:
 	)
 	st.stop()
 
-
 def _get_callable(*names: str) -> Any | None:
-	"""Return the first callable backend API for compatible naming variants."""
 	for name in names:
 		candidate = getattr(backend, name, None)
 		if callable(candidate):
 			return candidate
 	return None
 
-
 def _count_successful_check(result: dict[str, Any]) -> None:
-	"""Update session-only dashboard counters from a valid analysis response."""
 	st.session_state["trap_messages_checked"] = st.session_state.get("trap_messages_checked", 0) + 1
 	verdict = str(result.get("verdict", "")).casefold()
 	if verdict == "likely scam":
@@ -168,11 +113,8 @@ def _count_successful_check(result: dict[str, Any]) -> None:
 	elif verdict == "legitimate-looking":
 		st.session_state["trap_safe_messages"] = st.session_state.get("trap_safe_messages", 0) + 1
 
-
 def _set_message_example(message: str) -> None:
-	"""Populate the input from a synthetic example before the next render."""
 	st.session_state["trap_message_input"] = message
-
 
 def _show_analysis(result: Any) -> None:
 	if not isinstance(result, dict):
@@ -181,13 +123,11 @@ def _show_analysis(result: Any) -> None:
 	if result.get("status") != "success":
 		st.error(result.get("message", "Analysis could not be completed. Please try again."))
 		return
-
 	verdict = str(result.get("verdict", "Uncertain"))
 	score = result.get("risk_score", 0)
 	if isinstance(score, bool) or not isinstance(score, int) or not 0 <= score <= 100:
 		st.error("The analysis returned an invalid risk score.")
 		return
-
 	verdict_key = verdict.casefold()
 	if verdict_key == "legitimate-looking":
 		label, icon, card_class = "SAFE", "✅", "verdict-safe"
@@ -198,7 +138,6 @@ def _show_analysis(result: Any) -> None:
 	else:
 		label, icon, card_class = "SUSPICIOUS", "⚠️", "verdict-caution"
 		message = "Review the warning signs and verify through an official source."
-
 	st.markdown(
 		f'<div class="verdict-card {card_class}"><h2>{icon} {label}</h2>'
 		f'<p>{message}</p><p><small>Backend assessment: {html.escape(verdict)}</small></p></div>',
@@ -209,7 +148,6 @@ def _show_analysis(result: Any) -> None:
 		f'<div class="risk-track"><div class="risk-fill" style="width:{score}%"></div></div>',
 		unsafe_allow_html=True,
 	)
-
 	reasons = result.get("red_flags") or []
 	if isinstance(reasons, str):
 		reasons = [reasons]
@@ -221,7 +159,6 @@ def _show_analysis(result: Any) -> None:
 		st.markdown(f'<div class="reasons-card">{reasons_html}</div>', unsafe_allow_html=True)
 	else:
 		st.markdown('<div class="reasons-card">✅ No clear warning signs were identified.</div>', unsafe_allow_html=True)
-
 	if result.get("explanation"):
 		st.markdown("**Explanation**")
 		st.write(result["explanation"])
@@ -230,7 +167,6 @@ def _show_analysis(result: Any) -> None:
 	sources = result.get("sources") or []
 	if sources:
 		st.caption("Sources: " + ", ".join(str(source) for source in sources))
-
 	st.markdown(
 		"<div class='safety-card'><strong>🧭 Safety Tips</strong><ul>"
 		"<li>Never click on unknown links</li>"
@@ -238,7 +174,24 @@ def _show_analysis(result: Any) -> None:
 		"<li>If in doubt, verify with official source</li></ul></div>",
 		unsafe_allow_html=True,
 	)
-
+	# --- SAVE REPORT BUTTON (NEW) ---
+	if st.button("💾 Save Report", use_container_width=True, key="save_report_btn"):
+		if "trap_saved_reports" not in st.session_state:
+			st.session_state["trap_saved_reports"] = []
+		st.session_state["trap_saved_reports"].append({
+			"message": st.session_state.get("trap_last_message", "Checked message"),
+			"verdict": verdict,
+			"score": score,
+			"red_flags": result.get("red_flags", [])
+		})
+		save_fn = _get_callable("save_report", "add_report", "create_report", "save_analysis")
+		if save_fn is not None:
+			try:
+				save_fn(st.session_state.get("trap_last_message", ""), result)
+			except Exception:
+				pass
+		st.success("✅ Report Saved! Check left sidebar -> Recent reports")
+		st.rerun()
 
 st.markdown("### Your Dashboard")
 stats = st.columns(3)
@@ -268,10 +221,8 @@ with left:
 			st.session_state["trap_uploaded_image_hash"] = image_hash
 			try:
 				from io import BytesIO
-
 				from PIL import Image
 				import pytesseract
-
 				from PIL import ImageOps
 				img = Image.open(BytesIO(image_bytes)).convert("RGB")
 				img = img.resize((img.width*2, img.height*2))
@@ -298,8 +249,6 @@ with left:
 			help="Maximum 10,000 characters. Remove credentials or personal information first.",
 		)
 		analyze_clicked = st.form_submit_button("Analyze Message", type="primary", use_container_width=True)
-
-	# Example buttons sit outside the form so each click can populate the text field.
 	st.markdown('<div class="trap-divider">— OR —</div>', unsafe_allow_html=True)
 	st.markdown("**Try Example Messages**")
 	example_left, example_right = st.columns(2)
@@ -356,6 +305,7 @@ if analyze_clicked:
 				with st.spinner("Checking for warning signs…"):
 					_analysis_result = analyze(suspicious_text)
 				st.session_state["trap_last_analysis"] = _analysis_result
+				st.session_state["trap_last_message"] = suspicious_text
 			except Exception:
 				st.error("Analysis is temporarily unavailable. Please try again.")
 			else:
@@ -416,13 +366,10 @@ elif "trap_last_answer" in st.session_state:
 		if _sources:
 			st.caption("Sources: " + ", ".join(str(source) for source in _sources))
 
-
 def _load_sidebar_data() -> None:
-	"""Fetch recent reports and chat through backend-owned functions."""
 	st.sidebar.title("Your activity")
 	get_reports = _get_callable("get_recent_reports")
 	get_history = _get_callable("get_recent_chat_messages")
-
 	with st.sidebar.expander("Recent reports", expanded=True):
 		if get_reports is None:
 			st.caption("Reports are not available in the backend yet.")
@@ -436,7 +383,14 @@ def _load_sidebar_data() -> None:
 				if isinstance(response, dict) and response.get("status") == "error":
 					st.caption(response.get("message", "Reports are unavailable."))
 				elif not reports:
-					st.caption("No saved reports yet.")
+					if st.session_state.get("trap_saved_reports"):
+						for r in reversed(st.session_state["trap_saved_reports"]):
+							with st.container(border=True):
+								st.markdown(f"**{r.get('verdict', 'Report')}**")
+								st.caption(f"Estimated risk: {r.get('score', '—')}/100")
+								st.write(str(r.get('message', ''))[:70])
+					else:
+						st.caption("No saved reports yet.")
 				else:
 					for report in reports[:10]:
 						if not isinstance(report, dict):
@@ -446,7 +400,6 @@ def _load_sidebar_data() -> None:
 							st.caption(f"Estimated risk: {report.get('risk_score', '—')}/100 · {report.get('created_at', '')}")
 							if report.get("red_flags"):
 								st.caption(f"Warning signs: {report['red_flags']}")
-
 	with st.sidebar.expander("Recent chat", expanded=False):
 		if get_history is None:
 			st.caption("Chat history is not available in the backend yet.")
@@ -466,7 +419,6 @@ def _load_sidebar_data() -> None:
 						if isinstance(message, dict):
 							st.markdown(f"**{str(message.get('role', 'message')).capitalize()}:** {message.get('content', '')}")
 							if message.get("created_at"):
-								st.caption(str(message["created_at"]))
-
+								st.caption(str(message.get("created_at")))
 
 _load_sidebar_data()
