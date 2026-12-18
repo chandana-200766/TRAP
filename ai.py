@@ -19,7 +19,7 @@ ALLOWED_VERDICTS = frozenset(
 _RED_FLAG_RULES: tuple[tuple[str, re.Pattern[str], int, str], ...] = (
     (
         "Urgency or pressure",
-        re.compile(r"\b(urgent(?:ly)?|immediately|act now|within \d+ hours?|limited time|final warning|right away)\b", re.I),
+        re.compile(r"\b(urgent(?:ly)?|immediately|act now|within \d+ (?:hours?|minutes?|mins?)|expires? in \d+ (?:minutes?|mins?|hours?)|limited time|final warning|right away|expires soon|hurry)\b", re.I),
         16,
         "The message pressures you to act quickly, which can make independent verification harder.",
     ),
@@ -48,13 +48,13 @@ _RED_FLAG_RULES: tuple[tuple[str, re.Pattern[str], int, str], ...] = (
     ),
     (
         "Suspicious link or web address",
-        re.compile(r"(?:https?://|www\.)\S+|\b(?:click|open|visit|follow)\s+(?:this\s+)?(?:link|url)\b", re.I),
+        re.compile(r"(?:https?://|www\.)\S+|\b(?:bit\.ly|tinyurl|t\.co|goo\.gl|short\.link)\S*|\b(?:click|open|visit|follow)\s+(?:here|this\s+)?(?:link|url|here)?\b", re.I),
         17,
         "The message directs you to a link; inspect it cautiously and use an independently found official site instead.",
     ),
     (
         "Prize or unexpected reward",
-        re.compile(r"\b(congratulations|you (?:have )?won|claim your prize|free (?:gift|prize|money)|exclusive reward|lottery winner)\b", re.I),
+        re.compile(r"\b(congratulations|you (?:have )?won|claim your prize|free (?:gift|prize|money)|exclusive reward|lottery winner|cashback|reward expires|claim your reward)\b", re.I),
         16,
         "The message promises an unexpected prize or reward that should be verified independently.",
     ),
